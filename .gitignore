@@ -1,0 +1,19 @@
+# Build outputs
+backend/target/
+frontend/.angular/
+frontend/node_modules/
+frontend/.vscode/
+
+# Runtime binaries and generated files
+infra/
+
+# Common generated files
+*.log
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+.DS_Store
+Thumbs.db
+.env

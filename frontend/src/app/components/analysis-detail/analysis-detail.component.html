@@ -1,0 +1,215 @@
+<div class="detail-container" *ngIf="analysis">
+  <!-- Top Navigation/Header -->
+  <header class="detail-header">
+    <div class="left-section">
+      <a routerLink="/upload" class="btn-back">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="back-icon">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to Upload
+      </a>
+      <div class="file-info">
+        <h2 class="filename">{{ analysis.filename }}</h2>
+        <span class="meta-tag">Parsed COBOL</span>
+      </div>
+    </div>
+    
+    <div class="logo-mini">
+      LegacyBridge <span class="accent">AI</span>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-nav">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'structure'" 
+      (click)="setActiveTab('structure')"
+    >
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+      Parsed Structure
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'summary'" 
+      (click)="setActiveTab('summary')"
+    >
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+      Program Summary
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'rules'" 
+      (click)="setActiveTab('rules')"
+    >
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+      </svg>
+      Business Rules
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'migration'" 
+      (click)="setActiveTab('migration')"
+    >
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 18 22 12 16 6"></polyline>
+        <polyline points="8 6 2 12 8 18"></polyline>
+      </svg>
+      Java Migration
+    </button>
+  </nav>
+
+  <!-- Tab Content Panel -->
+  <div class="tab-content-panel">
+    
+    <!-- 1. Parsed Structure Tab -->
+    <div class="tab-pane" *ngIf="activeTab === 'structure' && parsedStructure">
+      <div class="grid-layout">
+        
+        <!-- Left Column: Variables & SELECT Files -->
+        <div class="grid-col left-col">
+          <!-- File SELECTs -->
+          <div class="glass-card">
+            <h3 class="card-title">File Declarations (SELECT)</h3>
+            <div class="card-body">
+              <div *ngIf="parsedStructure.fileSelects.length === 0" class="empty-state">
+                No SELECT statements found in code.
+              </div>
+              <div *ngFor="let file of parsedStructure.fileSelects" class="select-item">
+                <span class="file-icon">📁</span>
+                <div class="select-details">
+                  <div class="file-name">{{ file.fileName }}</div>
+                  <div class="assign-path">ASSIGN TO: <code>{{ file.assignTo }}</code></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Variable Declarations -->
+          <div class="glass-card variables-card">
+            <h3 class="card-title">Variables & Records (DATA DIVISION)</h3>
+            <div class="card-body variable-list-container">
+              <div *ngIf="parsedStructure.variables.length === 0" class="empty-state">
+                No variable declarations found.
+              </div>
+              <div *ngFor="let variable of parsedStructure.variables"
+     class="var-item"
+     [style.padding-left.px]="(variable.level * 8) + 12">
+
+  <span class="level-badge"
+        [class.lvl-01]="variable.level === 1 || variable.level === 77">
+    {{ variable.level < 10 ? '0' + variable.level : variable.level }}
+  </span>
+
+  <span class="var-name">{{ variable.name }}</span>
+
+  <span class="pic-clause" *ngIf="variable.pic">
+    PIC <code>{{ variable.pic }}</code>
+  </span>
+
+</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: IF blocks, PERFORMs, and CALLs -->
+        <div class="grid-col right-col">
+          <!-- IF/END-IF Blocks -->
+          <div class="glass-card">
+            <h3 class="card-title">Conditional Blocks (IF / END-IF)</h3>
+            <div class="card-body">
+              <div *ngIf="parsedStructure.ifBlocks.length === 0" class="empty-state">
+                No conditional (IF) blocks found in code.
+              </div>
+              <div *ngFor="let ib of parsedStructure.ifBlocks; let i = index" class="if-block-card">
+                <div class="if-header">
+                  <span class="block-tag">IF BLOCK {{ i + 1 }}</span>
+                  <code class="condition-code">IF {{ ib.condition }}</code>
+                </div>
+                <div class="if-body">
+                  <div class="action-title">ACTION TEXT:</div>
+                  <pre class="action-code">{{ ib.actionText }}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PERFORM & CALL Statements -->
+          <div class="glass-card">
+            <h3 class="card-title">Execution flow & Dependencies</h3>
+            <div class="card-body">
+              <div *ngIf="parsedStructure.callsAndPerforms.length === 0" class="empty-state">
+                No PERFORM or CALL statements found.
+              </div>
+              <div *ngFor="let call of parsedStructure.callsAndPerforms" class="call-item" [class.perform]="call.type === 'PERFORM'" [class.call]="call.type === 'CALL'">
+                <div class="call-header">
+                  <span class="flow-badge">{{ call.type }}</span>
+                  <strong class="call-target">{{ call.target }}</strong>
+                </div>
+                <div class="call-raw"><code>{{ call.rawText }}</code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. Loading State for LLM Tabs -->
+    <div class="tab-loading-state" *ngIf="isLoadingTab">
+      <div class="skeleton-wrapper">
+        <div class="skeleton-title"></div>
+        <div class="skeleton-line delay-1"></div>
+        <div class="skeleton-line delay-2"></div>
+        <div class="skeleton-line delay-3"></div>
+        <div class="skeleton-line delay-4"></div>
+        <div class="skeleton-line delay-5"></div>
+      </div>
+    </div>
+
+    <!-- 3. Error State for LLM Tabs -->
+    <div class="tab-error-state" *ngIf="tabError">
+      <div class="error-card">
+        <div class="error-glow"></div>
+        <svg class="error-illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <h3>Modernization Call Failed</h3>
+        <p>{{ tabError }}</p>
+        <div class="error-tip">
+          💡 <strong>Troubleshooting:</strong> Ensure your local Spring Boot backend is active, PostgreSQL is running, and you have set a valid <code>gemini.api.key</code> in <code>backend/src/main/resources/application.properties</code>.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Program Summary Tab Panel -->
+    <div class="tab-pane llm-markdown-pane" *ngIf="activeTab === 'summary' && !isLoadingTab && !tabError">
+      <div class="markdown-container" [innerHTML]="formatMarkdown(summaryText)"></div>
+    </div>
+
+    <!-- 5. Business Rules Tab Panel -->
+    <div class="tab-pane llm-markdown-pane" *ngIf="activeTab === 'rules' && !isLoadingTab && !tabError">
+      <div class="markdown-container" [innerHTML]="formatMarkdown(rulesText)"></div>
+    </div>
+
+    <!-- 6. Java Migration Tab Panel -->
+    <div class="tab-pane llm-markdown-pane" *ngIf="activeTab === 'migration' && !isLoadingTab && !tabError">
+      <div class="markdown-container" [innerHTML]="formatMarkdown(migrationText)"></div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,61 @@
+<div class="upload-container">
+  <header class="app-header">
+    <div class="logo-glow"></div>
+    <h1 class="glow-text">LegacyBridge <span class="accent-text">AI</span></h1>
+    <p class="subtitle">Deterministic COBOL parsing & LLM-assisted modernization</p>
+  </header>
+
+  <main class="upload-box-wrapper">
+    <div 
+      class="upload-box" 
+      [class.dragging]="isDragging"
+      [class.uploading]="isUploading"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div class="upload-glow"></div>
+      
+      <!-- Default State -->
+      <div class="upload-content" *ngIf="!isUploading">
+        <div class="upload-icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="upload-icon">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <h3>Upload COBOL Source File</h3>
+        <p class="upload-hint">Drag & drop your <code>.cbl</code> or <code>.cob</code> file here, or click to browse</p>
+        
+        <label class="btn-primary select-btn">
+          Browse File
+          <input type="file" (change)="onFileSelected($event)" accept=".cbl,.cob" style="display: none;">
+        </label>
+      </div>
+
+      <!-- Uploading / Processing State -->
+      <div class="upload-content uploading-state" *ngIf="isUploading">
+        <div class="pulse-ring"></div>
+        <div class="spinner">
+          <div class="double-bounce1"></div>
+          <div class="double-bounce2"></div>
+        </div>
+        <h3>Parsing COBOL Code Structure...</h3>
+        <p class="upload-hint">Extracting divisions, sections, variables, and statements deterministically</p>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-alert" *ngIf="errorMessage">
+      <div class="error-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <div class="error-message-text">{{ errorMessage }}</div>
+    </div>
+  </main>
+</div>
